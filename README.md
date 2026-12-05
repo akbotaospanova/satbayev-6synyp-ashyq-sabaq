@@ -1,0 +1,1 @@
+# satbayev-6synyp-ashyq-sabaq
