@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ғалымның аты өлмейді</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: жарқын, мектептік, 6-сынып оқушысына қуанышты ойын алаңы
+   IDEA: геологтың кен картасы — әр ойын бір «кен қабаты», Қаныш ашқан қазына
+   PICTURE: алты жапырақты гүл-жұмбақ, кристалдар мен тау қабаттары
+   COLOUR and TYPE: терең жасыл өріс, жалбыз, мыс-алтын акцент; Rubik + Nunito
+   LAYOUT: жоғарыда тақырып пен ойын таңдау қатары, астында бір ғана белсенді ойын */
+:root{color-scheme:light dark;--bg:light-dark(#0e5a36,#06331f);--bg2:light-dark(#13784a,#0b4a2d);--card:light-dark(#f4fbf2,#10291c);--ink:light-dark(#0b2a1b,#e7f6ea);--on:#f2fff4;--mint:light-dark(#c9f0d3,#1d5a3a);--gold:#f2b632;--cu:#d9713a;--red:#e2513f;--ok:#2fa35b;--mute:light-dark(#4b6b5a,#9cc3ab)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) radial-gradient(1200px 600px at 85% -10%,var(--bg2),transparent) fixed;color:var(--on);font:17px/1.55 Nunito,"DejaVu Sans",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,Nunito,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+button,input,textarea{font:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:22px max(4vw,16px) 8px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(28px,4.2vw,46px);font-weight:800}
+header p{margin:6px 0 0;color:#cfeedd;max-width:60ch}
+.timer{display:flex;gap:8px;align-items:center;background:rgba(0,0,0,.18);padding:8px 10px;border-radius:14px}
+.timer b{font:700 26px Rubik,sans-serif;min-width:3.2ch;text-align:center;color:var(--gold)}
+.timer button{min-height:40px;border:0;border-radius:10px;padding:0 12px;background:#ffffff22;color:var(--on);font-weight:800}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:10px max(4vw,16px) 14px}
+nav a{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;background:#ffffff1a;color:var(--on);text-decoration:none;font-weight:800;font-size:15px}
+nav a i{font-style:normal;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#3b2600;font-size:13px}
+nav a[aria-current=true]{background:var(--gold);color:#2b1c00}nav a[aria-current=true] i{background:#2b1c00;color:var(--gold)}
+main{padding:0 max(4vw,16px) 40px;max-width:1240px;margin:auto}
+.view{display:none}.view.on{display:block;animation:rise .35s ease}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.panel{background:var(--card);color:var(--ink);border-radius:24px;padding:clamp(18px,3vw,32px);box-shadow:0 18px 40px #0003}
+.tag{display:inline-block;background:var(--mint);color:var(--ink);border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px;margin-bottom:10px}
+.val{display:inline-block;background:#fff3cf;color:#6b4300;border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px;margin:0 0 10px 6px}
+.panel h2{font-size:clamp(24px,3vw,34px);margin-bottom:8px}
+.lead{color:var(--mute);margin:0 0 18px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.btn{min-height:44px;border:0;border-radius:12px;padding:0 16px;font-weight:800;background:var(--bg);color:var(--on)}
+.btn.alt{background:var(--mint);color:var(--ink)}
+.msg{min-height:28px;font-weight:800;margin-top:10px}
+.good{color:var(--ok)}.bad{color:var(--red)}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+</style>
+
+<header>
+  <div>
+    <h1>Ғалымның аты өлмейді</h1>
+    <p>6-сынып · Қазақ тілі · Қаныш Сәтбаев туралы естеліктер. Эвфемизм мен дисфемизмнің айырмашылығы</p>
+  </div>
+  <div class="timer" aria-label="Таймер">
+    <b id="tm">0:00</b>
+    <button data-m="3">3 мин</button><button data-m="5">5 мин</button><button data-m="7">7 мин</button><button id="tstop" aria-label="Тоқтату">■</button>
+  </div>
+</header>
+<nav id="nav">
+  <a href="#tulga"><i>1</i>Жасырын тұлға</a>
+  <a href="#teoriya"><i>2</i>Сыпайы ма, дөрекі ме?</a>
+  <a href="#juptyq"><i>3</i>Жұптық: Сөз сиқыршысы</a>
+  <a href="#toptyq"><i>4</i>Топтық: Сөз бағдаршамы</a>
+  <a href="#omirbayan"><i>5</i>Жеке: Өмірбаян</a>
+  <a href="#bekitu"><i>6</i>Ақиқат па, жалған ба?</a>
+  <a href="#refleksiya"><i>7</i>Асыл тас</a>
+</nav>
+
+<main>
+<!-- 1 -->
+<style>
+.flower{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:760px){.flower{grid-template-columns:1fr}}
+.fsvg{width:100%;max-width:520px;aspect-ratio:1;display:block;margin:auto}
+.petal{cursor:pointer;transition:transform .25s}.petal:hover{transform:scale(1.04)}
+.petal text{font:800 17px Rubik,sans-serif;fill:#0b3b23;pointer-events:none}
+.petal.open path{fill:#f2b632}
+.clue{background:var(--mint);border-radius:16px;padding:14px 16px;min-height:84px;font-weight:600}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.opts button{min-height:52px;border-radius:14px;border:2px solid var(--bg);background:transparent;color:var(--ink);font-weight:800}
+.opts button.ok{background:var(--ok);color:#fff;border-color:var(--ok)}.opts button.no{background:var(--red);color:#fff;border-color:var(--red)}
+.reveal{display:none;margin-top:16px;border-left:6px solid var(--gold);padding:10px 14px;background:#fff7dc;color:#3a2a00;border-radius:10px}
+</style>
+<section class="view" id="v-tulga">
+ <div class="panel">
+  <span class="tag">Қызығушылықты ояту</span><span class="val">Құндылық: еңбекқорлық және кәсіби біліктілік</span>
+  <h2>Гүлдің жапырақтарын аш — ғалымды тап!</h2>
+  <p class="lead">Әр жапырақта бір тірек сөз бар. Басып, жасырын дерекпен таныс та, ғалымның есімін таңда.</p>
+  <div class="flower">
+   <svg class="fsvg" id="fl" viewBox="0 0 520 520" role="img" aria-label="Алты жапырақты гүл"></svg>
+   <div>
+    <div class="clue" id="clue">Жапырақты бас…</div>
+    <div class="opts" id="who"></div>
+    <div class="msg" id="whomsg"></div>
+    <div class="reveal" id="rev"><b>Қаныш Имантайұлы Сәтбаев (1899–1964)</b> — қазақтан шыққан тұңғыш геолог-ғалым, академик, Қазақстан Ғылым академиясының тұңғыш президенті. Жезқазған мыс кенін зерттеп, әлемге танытты.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 2 -->
+<style>
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.dcard{border-radius:20px;padding:20px;color:#fff;position:relative;overflow:hidden}
+.dcard.e{background:linear-gradient(150deg,#2fa35b,#13784a)}.dcard.d{background:linear-gradient(150deg,#e2513f,#a8321f)}
+.dcard h3{font-size:28px;margin-bottom:6px}.dcard p{margin:0 0 10px}
+.dcard .ex{display:flex;flex-wrap:wrap;gap:8px}.dcard .ex span{background:#ffffff26;border-radius:999px;padding:4px 12px;font-weight:800}
+.swap{margin-top:20px;display:grid;gap:10px}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
+.srow div{border-radius:12px;padding:10px 12px;font-weight:800;text-align:center}
+.s-n{background:#e9efe9;color:#24372b}.s-e{background:#d8f4df;color:#145c33}.s-d{background:#fde0db;color:#8a2516}
+.srow .ar{background:none;font-size:22px;color:var(--mute)}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.links a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;background:var(--bg);color:var(--on);text-decoration:none;font-weight:800}
+@media(max-width:600px){.srow{grid-template-columns:1fr 1fr}.srow .ar{display:none}}
+</style>
+<section class="view" id="v-teoriya">
+ <div class="panel">
+  <span class="tag">Жаңа тақырып · 73-бет</span><span class="val">Құндылық: әділдік және жауапкершілік</span>
+  <h2>Бір затты екі түрлі айтуға болады</h2>
+  <p class="lead">Сөз — жүректің кілті. Сыпайы сөз көңілді жібітеді, дөрекі сөз жараны ашады.</p>
+  <div class="duo">
+   <div class="dcard e"><h3>Эвфемизм</h3><p>Зат, құбылыстың атын тура айтпай, <b>сыпайы, жұмсартып</b> айту.</p><div class="ex"><span>мылжың → сөзуар</span><span>семіз → етжеңді</span><span>өлді → дүниеден озды</span></div></div>
+   <div class="dcard d"><h3>Дисфемизм</h3><p>Эвфемизмге қарама-қарсы: сыпайы сөздің орнына <b>дөрекілеп</b> айту.</p><div class="ex"><span>етжеңді → былшиған</span><span>ірі денелі → алпамсадай</span></div></div>
+  </div>
+  <div class="swap" id="swap"></div>
+  <div class="links">
+   <a href="https://www.youtube.com/watch?v=dhf_iWLLcS0">▶ Видео: 5.2 Эвфемизм, дисфемизм</a>
+   <a href="https://www.youtube.com/watch?v=tajsMeMNXLM">▶ Видео: Эвфемизм мен дисфемизм</a>
+   <a href="https://www.youtube.com/watch?v=jy5rnPTev8o">▶ Видео: Қаныш Сәтбаев туралы қызықты деректер</a>
+   <a href="https://24.kz/ru/news/culture/640171-sokhranilas-unikalnaya-audiozapis-kanysha-satpaeva">🔊 Аудио: Қаныш Сәтбаевтың өз даусы (1959)</a>
+  </div>
+ </div>
+</section>
+
+<!-- 3 -->
+<style>
+.match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px}
+.match button{width:100%;min-height:50px;margin-bottom:8px;border-radius:12px;border:2px solid #cfe3d5;background:#fff;color:#173524;font-weight:700;text-align:left;padding:8px 12px}
+:root[data-theme=dark] .match button{background:#173a28;color:#e7f6ea;border-color:#2b5a40}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .match button{background:#173a28;color:#e7f6ea;border-color:#2b5a40}}
+.match button.sel{border-color:var(--gold);box-shadow:0 0 0 3px #f2b63255}
+.match button.done{background:var(--ok);color:#fff;border-color:var(--ok)}
+.sub{font:800 18px Rubik,sans-serif;margin:24px 0 10px}
+.quote{background:var(--mint);border-radius:14px;padding:12px 16px;font-weight:600;margin-bottom:10px}
+.roles{font-size:15px;color:var(--mute);margin:0 0 14px}
+</style>
+<section class="view" id="v-juptyq">
+ <div class="panel">
+  <span class="tag">Жұптық жұмыс · 73–74-бет</span><span class="val">Құндылық: бірлік және ынтымақ</span>
+  <h2>Сөз сиқыршысы: эвфемизмнің сырын аш</h2>
+  <p class="roles">2 жұп жұмыс істейді, 5-оқушы — «Сарапшы»: жауаптарды кілтпен тексереді.</p>
+  <div class="sub">А. Эвфемизмді мағынасымен сәйкестендір (4-тапсырма)</div>
+  <div class="match" id="m1"></div><div class="msg" id="m1msg"></div>
+  <div class="sub">Ә. М. Әуезовтің естелігінен: синонимін тап (6-тапсырма)</div>
+  <div class="match" id="m2"></div><div class="msg" id="m2msg"></div>
+  <div class="sub">Б. «Керең мәжіліс» — «керең» сөзін сыпайы айт</div>
+  <div class="quote">Әуезов президиум мәжілісін әзілдеп «керең мәжіліс» деп атаған. Қай нұсқа — эвфемизм?</div>
+  <div class="opts" id="kr"></div><div class="msg" id="krmsg"></div>
+ </div>
+</section>
+
+<!-- 4 -->
+<style>
+.poem{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:4px 24px;background:#fff7dc;color:#3a2a00;border-radius:16px;padding:16px 20px;font-weight:700}
+.poem b{color:#8a5a00}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.chip{border-radius:16px;background:#fff;color:#173524;border:2px solid #cfe3d5;padding:8px 10px;display:flex;align-items:center;gap:8px;font-weight:800}
+.chip button{min-height:36px;border:0;border-radius:10px;padding:0 10px;font-weight:800;color:#fff}
+.chip .be{background:var(--ok)}.chip .bd{background:var(--red)}
+.chip.ok{background:#d8f4df;border-color:var(--ok)}.chip.no{background:#fde0db;border-color:var(--red)}
+.tr{width:100%;border-collapse:collapse;margin-top:8px}
+.tr th,.tr td{padding:10px;border-bottom:1px solid #cfe3d5;text-align:left}
+.tr th{font:700 15px Rubik,sans-serif;color:var(--mute)}
+.tr input{width:100%;min-height:44px;border-radius:10px;border:2px solid #cfe3d5;padding:0 10px;font-size:16px;background:#fff;color:#173524}
+.tr .hint{color:var(--ok);font-weight:800;display:none}.tr.show .hint{display:inline}
+.tr .d{color:var(--red);font-weight:800}
+</style>
+<section class="view" id="v-toptyq">
+ <div class="panel">
+  <span class="tag">Топтық жұмыс · 74-бет, 5-тапсырма</span><span class="val">Құндылық: әділдік және жауапкершілік</span>
+  <h2>Сөз бағдаршамы: қызыл ма, жасыл ма?</h2>
+  <p class="roles">«Мыс» тобы (3 оқушы) — өлеңнің 1-бағанасы · «Алмас» тобы (2 оқушы) — 2-бағанасы. Әр топ дисфемизмді тауып, эвфемизмге айналдырады.</p>
+  <div class="poem"><div><b>1-бағана («Мыс» тобы)</b><br>Тұлпардан тұлпар туады,<br>Сұңқардан сұңқар туады,<br>Асылдан асыл туады,<br>Масылдан мал бақпас туады,<br>Тілазардан қылжақбас туады,<br>Таздан жарғақбас туады,<br>Сараңнан бермес туады,</div><div><b>2-бағана («Алмас» тобы)</b><br>Соқырдан көрмес туады,<br>Мылжыңнан езбе туады,<br>Қыдырмадан кезбе туады.<br><br><i>Майқы би</i></div></div>
+  <div class="sub">А. Сөзді бағдаршамға сал: жасыл «Э» — эвфемизм, қызыл «Д» — дисфемизм</div>
+  <div class="chips" id="sort"></div><div class="msg" id="sortmsg"></div>
+  <div class="sub">Ә. Дисфемизмді эвфемизмге айналдыр</div>
+  <table class="tr" id="tr"><thead><tr><th>Дисфемизм</th><th>Сенің эвфемизмің</th><th>Үлгі</th></tr></thead><tbody></tbody></table>
+  <p><button class="btn alt" id="trshow">Үлгі жауаптарды көрсету</button></p>
+ </div>
+</section>
+
+<!-- 5 -->
+<style>
+.tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.tl button{min-height:64px;border-radius:14px;border:2px dashed #9cc3ab;background:#fff;color:#173524;font-weight:700;text-align:left;padding:10px 12px}
+.tl button.done{border-style:solid;border-color:var(--ok);background:#d8f4df}
+.tl button b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ok);color:#fff;margin-right:6px}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.plan div{background:var(--mint);border-radius:12px;padding:10px;font-weight:800;font-size:15px}
+.plan div.hit{background:var(--ok);color:#fff}
+textarea{width:100%;min-height:170px;border-radius:14px;border:2px solid #cfe3d5;padding:12px;font-size:16px;background:#fff;color:#173524}
+.warn{color:var(--red);font-weight:800}
+</style>
+<section class="view" id="v-omirbayan">
+ <div class="panel">
+  <span class="tag">Жеке жұмыс · 76-бет, 8-тапсырма</span><span class="val">Құндылық: тәуелсіздік және отаншылдық</span>
+  <h2>Ғалымның өмір жолын ретімен құрастыр</h2>
+  <p class="lead">Өмірбаян — ресми құжат: деректер хронологиялық тәртіппен, қысқа әрі нақты жазылады. Карточкаларды уақыт ретімен бас.</p>
+  <div class="tl" id="tl"></div><div class="msg" id="tlmsg"></div>
+  <div class="sub">Өмірбаянның құрылымы — жазғаныңды тексер</div>
+  <div class="plan" id="plan"></div>
+  <textarea id="bio" placeholder="Қаныш Имантайұлы Сәтбаев 1899 жылы 12 сәуірде Павлодар облысы, Баянауыл ауданында дүниеге келген…"></textarea>
+  <div class="msg" id="biomsg"></div>
+ </div>
+</section>
+
+<!-- 6 -->
+<style>
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #cfe3d5}
+.q .b{display:flex;gap:8px}.q .b button{min-height:44px;min-width:92px;border-radius:10px;border:2px solid var(--bg);background:transparent;color:var(--ink);font-weight:800}
+.q.ok{color:var(--ok)}.q.no{color:var(--red)}.q.ok button,.q.no button{opacity:.5}
+.score{font:800 22px Rubik,sans-serif;margin-top:14px}
+</style>
+<section class="view" id="v-bekitu">
+ <div class="panel">
+  <span class="tag">Бекіту</span><span class="val">Құндылық: жасампаздық және жаңашылдық</span>
+  <h2>Ақиқат па, жалған ба?</h2>
+  <div id="qs"></div><div class="score" id="qscore"></div>
+ </div>
+</section>
+
+<!-- 7 -->
+<style>
+.gems{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:12px 0}
+.gem{border:3px solid transparent;border-radius:18px;padding:14px;background:#fff;color:#173524;text-align:left;font-weight:700;display:flex;gap:12px;align-items:center}
+.gem svg{flex:none;width:56px;height:56px}.gem.sel{border-color:var(--gold)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row input{flex:1 1 220px;min-height:46px;border-radius:12px;border:2px solid #cfe3d5;padding:0 12px;font-size:16px;background:#fff;color:#173524}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:16px}
+.board div{background:var(--mint);border-radius:14px;padding:10px 12px;font-weight:800;display:flex;gap:8px;align-items:center}
+.board svg{width:32px;height:32px;flex:none}
+</style>
+<section class="view" id="v-refleksiya">
+ <div class="panel">
+  <span class="tag">Рефлексия</span>
+  <h2>Бүгін қандай асыл тас таптың?</h2>
+  <p class="lead">Қаныш атамыз жерден кен тапты, сен сабақтан білім таптың. Атыңды жазып, асыл тасыңды таңда.</p>
+  <div class="gems" id="gems"></div>
+  <div class="row"><input id="nm" placeholder="Аты-жөнің" maxlength="30"><button class="btn" id="add">Тақтаға қосу</button></div>
+  <div class="board" id="board"></div>
+ </div>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s),esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const bump=el=>{el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')};
+
+/* router */
+const views=['tulga','teoriya','juptyq','toptyq','omirbayan','bekitu','refleksiya'];
+const route=()=>{const h=location.hash.slice(1),v=views.includes(h)?h:'tulga';
+ views.forEach(n=>$('#v-'+n).classList.toggle('on',n===v));
+ document.querySelectorAll('#nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v))};
+addEventListener('hashchange',route);route();
+
+/* timer */
+let left=0,tid=null;const tm=$('#tm'),show=()=>{tm.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');tm.style.color=left<=30&&left>0?'#ff9b8a':''};
+document.querySelectorAll('.timer [data-m]').forEach(b=>b.onclick=()=>{left=b.dataset.m*60;show();clearInterval(tid);tid=setInterval(()=>{left--;show();if(left<=0){clearInterval(tid);bump(tm)}},1000)});
+$('#tstop').onclick=()=>{clearInterval(tid);left=0;show()};
+
+/* 1 flower */
+const petals=[['Жезқазған','Ол Жезқазған жерінен әлемдегі ең бай мыс кенінің бірін ашып, зерттеді.'],['ғалым','Қазақтан шыққан тұңғыш геолог-ғалым, академик.'],['тау-кен','Томскідегі технология институтының тау-кен факультетін бітірген.'],['минерал','Оның құрметіне «сәтпаевит» деп аталған минерал бар.'],['университет','Алматыдағы техникалық университет оның есімімен аталады.'],['гладиолус гүлі','Оның есімімен гладиолус гүлінің сорты аталған, ал 2402 нөмірлі астероид та оның атында.']];
+const fl=$('#fl');let svg='<defs><radialGradient id="cg"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#f2b632"/></radialGradient></defs>';
+petals.forEach((p,i)=>{const a=i*60,r=a*Math.PI/180,x=260+150*Math.sin(r),y=260-150*Math.cos(r)+6,lab=p[0]==='гладиолус гүлі'?'гладиолус':p[0];svg+=`<g class="petal" data-i="${i}" tabindex="0" role="button" aria-label="${p[0]}"><path transform="rotate(${a} 260 260)" d="M260 250 C185 185 190 60 260 22 C330 60 335 185 260 250Z" fill="#c9f0d3" stroke="#0e5a36" stroke-width="4"/><text x="${x}" y="${y}" text-anchor="middle">${lab}</text></g>`});
+svg+='<circle cx="260" cy="260" r="58" fill="url(#cg)" stroke="#0e5a36" stroke-width="4"/><text x="260" y="272" text-anchor="middle" style="font:800 34px Rubik,sans-serif;fill:#3b2600">КІМ?</text>';
+fl.innerHTML=svg;
+fl.querySelectorAll('.petal').forEach(g=>{const go=()=>{g.classList.add('open');$('#clue').innerHTML='<b>'+esc(petals[g.dataset.i][0])+':</b> '+esc(petals[g.dataset.i][1])};g.onclick=go;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+const people=shuf(['Қаныш Сәтбаев','Шоқан Уәлиханов','Әлкей Марғұлан','Мұхтар Әуезов']);
+$('#who').innerHTML=people.map(n=>`<button>${n}</button>`).join('');
+$('#who').querySelectorAll('button').forEach(b=>b.onclick=()=>{const ok=b.textContent==='Қаныш Сәтбаев';b.classList.add(ok?'ok':'no');$('#whomsg').className='msg '+(ok?'good':'bad');$('#whomsg').textContent=ok?'Дәл таптың! Керемет болжам!':'Тағы бір жапырақты ашып көр.';if(ok)$('#rev').style.display='block';else bump(b)});
+
+/* 2 swap rows */
+const sw=[['көзі көрмейтін','зағип','соқыр'],['көп сөйлейтін','сөзуар','мылжың'],['толық денелі','етжеңді','былшиған'],['қартайған','жасы ұлғайған','шал'],['қайтыс болды','дүниеден озды','өлді']];
+$('#swap').innerHTML='<div class="srow"><div class="s-n">Бейтарап</div><div class="ar"></div><div class="s-e">Эвфемизм</div><div class="s-d">Дисфемизм</div></div>'+sw.map(r=>`<div class="srow"><div class="s-n">${r[0]}</div><div class="ar">⇄</div><div class="s-e">${r[1]}</div><div class="s-d">${r[2]}</div></div>`).join('');
+
+/* matcher */
+function matcher(box,msg,pairs,done){let sel=null,n=0;const L=shuf(pairs.map((p,i)=>[p[0],i])),R=shuf(pairs.map((p,i)=>[p[1],i]));
+ box.innerHTML=`<div>${L.map(x=>`<button data-k="${x[1]}" data-s="L">${x[0]}</button>`).join('')}</div><div>${R.map(x=>`<button data-k="${x[1]}" data-s="R">${x[0]}</button>`).join('')}</div>`;
+ box.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.classList.contains('done'))return;
+  if(!sel||sel.dataset.s===b.dataset.s){box.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));sel=b;b.classList.add('sel');return}
+  if(sel.dataset.k===b.dataset.k){sel.classList.replace('sel','done');b.classList.add('done');n++;msg.className='msg good';msg.textContent=n===pairs.length?done:'Дұрыс! '+n+' / '+pairs.length}
+  else{bump(b);msg.className='msg bad';msg.textContent='Ойлан, тағы байқап көр.';sel.classList.remove('sel')}sel=null})}
+matcher($('#m1'),$('#m1msg'),[['аузы жеңіл','сыр сақтай алмайтын, естігенін бәріне айтатын'],['қолының жымысқысы бар','ұрлыққа бейім, қолы суық'],['қосып айту','өтірік араластырып, асырып айту'],['сөзге келу','ренжісіп, ұрсысып қалу'],['жасы ұлғаю','қартаю'],['қалтасы тесік','ақшасы жоқ, қаражаты тапшы'],['ұзын құлақ','сыбысты тез естіп, тарататын']],'Жарайсың! Барлық эвфемизмнің сырын аштың!');
+matcher($('#m2'),$('#m2msg'),[['қызық-паймыз','қалғып-шұлғып отыру'],['назар аудармау','селт ете қоймау'],['ренжіп қалу','қабақ шыту']],'Тамаша! Мәтіннің тілін жақсы түсіндің!');
+const kr=[['құлағы ауыр мәжіліс',1],['саңырау мәжіліс',0],['құлақсыз мәжіліс',0],['ештеңе естімейтін мәжіліс',0]];
+$('#kr').innerHTML=shuf(kr).map(k=>`<button data-ok="${k[1]}">${k[0]}</button>`).join('');
+$('#kr').querySelectorAll('button').forEach(b=>b.onclick=()=>{const ok=b.dataset.ok==='1';b.classList.add(ok?'ok':'no');$('#krmsg').className='msg '+(ok?'good':'bad');$('#krmsg').textContent=ok?'Дұрыс! «Құлағы ауыр» — сыпайы, жұмсақ айтылған эвфемизм.':'Бұл әлі де дөрекі естіледі. Жұмсағырақ нұсқаны ізде.';if(!ok)bump(b)});
+
+/* 4 sort + transform */
+const words=[['сараң','d'],['сөзуар','e'],['соқыр','d'],['зағип','e'],['мылжың','d'],['етжеңді','e'],['масыл','d'],['жасы ұлғайған','e'],['қыдырма','d'],['дүниеден озды','e'],['тілазар','d'],['қолы тар','e']];
+let sc=0,dn=0;$('#sort').innerHTML=shuf(words).map(w=>`<div class="chip" data-t="${w[1]}">${w[0]}<button class="be" data-v="e" aria-label="эвфемизм">Э</button><button class="bd" data-v="d" aria-label="дисфемизм">Д</button></div>`).join('');
+$('#sort').querySelectorAll('.chip button').forEach(b=>b.onclick=()=>{const c=b.parentElement;if(c.classList.contains('ok')||c.classList.contains('no'))return;const ok=c.dataset.t===b.dataset.v;c.classList.add(ok?'ok':'no');dn++;if(ok)sc++;else bump(c);
+ $('#sortmsg').className='msg '+(ok?'good':'bad');$('#sortmsg').textContent=(dn===words.length?'Нәтиже: ':'')+sc+' / '+words.length+(dn===words.length?(sc>=10?' — Өте жақсы!':' — Тағы ізден!'):'')});
+const tr=[['сараң','қолы тар, үнемшіл'],['соқыр','зағип, көзі көрмейтін'],['мылжың','сөзуар, сөзшең'],['масыл','біреуге сүйеніп жүрген'],['қыдырма','үйде тұрақтамайтын, саяхатшыл'],['таз','шашы сирек'],['тілазар','тіл алмайтын, ерке']];
+$('#tr tbody').innerHTML=tr.map(r=>`<tr><td class="d">${r[0]}</td><td><input aria-label="${r[0]} — эвфемизм"></td><td><span class="hint">${r[1]}</span></td></tr>`).join('');
+$('#trshow').onclick=()=>$('#tr').classList.toggle('show');
+
+/* 5 timeline + checker */
+const ev=[['1899','12 сәуірде Павлодар облысы, Баянауыл ауданында туды'],['бала кезі','ауыл молдасынан хат таныды'],['1909–1911','Павлодардағы орыс-қазақ мектебінде оқыды'],['1914–1918','Семей мұғалімдер семинариясында оқыды'],['1920','Баянауылда халық судьясы болып қызмет етті'],['1921','Томск технология институтының тау-кен факультетіне түсті'],['1926–1941','Геологиялық барлау бөлімінің бастығы, Жезқазған комбинатының бас геологы'],['1941–1952','Геология ғылымдары институтының директоры, Ғылым академиясының президенті'],['1964','31 қаңтарда дүниеден озды']];
+let step=0;$('#tl').innerHTML=shuf(ev.map((e,i)=>[e,i])).map(x=>`<button data-i="${x[1]}"><span>${x[0][0]}</span> — ${x[0][1]}</button>`).join('');
+$('#tl').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.classList.contains('done'))return;if(+b.dataset.i===step){step++;b.classList.add('done');b.insertAdjacentHTML('afterbegin',`<b>${step}</b>`);$('#tlmsg').className='msg good';$('#tlmsg').textContent=step===ev.length?'Өмір жолы ретімен құрастырылды! Енді өмірбаянды жаз.':'Дұрыс! Келесі деректі тап.'}else{bump(b);$('#tlmsg').className='msg bad';$('#tlmsg').textContent='Уақыт ретіне қара: ерте болған оқиға бірінші.'}});
+const pl=[['Аты-жөні',/сәтбаев|қаныш/i],['Туған жылы, жері',/туды|туған|дүниеге кел/i],['Ата-анасы',/әке|ана|имантай/i],['Білімі',/оқы|мектеп|семинария|институт/i],['Еңбек жолы',/қызмет|жұмыс|геолог|директор|президент|еңбек/i],['Отбасы',/бала|отбасы|әкесі/i],['Даталар (4+)',null]];
+const rude=['өлді','соқыр','мылжың','сараң','масыл','былшиған','қыдырма'];
+$('#plan').innerHTML=pl.map(p=>`<div>${p[0]}</div>`).join('');
+$('#bio').oninput=()=>{const t=$('#bio').value,cells=$('#plan').children;let h=0;
+ pl.forEach((p,i)=>{const ok=p[1]?p[1].test(t):((t.match(/\b1[89]\d\d\b/g)||[]).length>=4);cells[i].classList.toggle('hit',ok);if(ok)h++});
+ const bad=rude.filter(w=>t.toLowerCase().includes(w));
+ $('#biomsg').innerHTML=(bad.length?`<span class="warn">Ресми мәтінде дисфемизм болмайды: «${esc(bad.join('», «'))}». Эвфемизмге ауыстыр!</span> `:'')+`<span class="${h===pl.length?'good':''}">Құрылым: ${h} / ${pl.length}</span>`};
+
+/* 6 quiz */
+const qs=[['Эвфемизм — тура айтуға ыңғайсыз сөзді сыпайы, жұмсартып айту.',1],['«Алпамсадай» — эвфемизм.',0],['«Жасы ұлғайды» — «қартайды» деген сөздің сыпайы баламасы.',1],['«Мылжың» сөзі — дисфемизм.',1],['Қаныш Сәтбаев 1899 жылы Баянауылда туған.',1],['Өмірбаян көркем стильде, ойдан қосылып жазылады.',0],['Өмірбаянда деректер хронологиялық тәртіппен беріледі.',1],['Қаныш Сәтбаев — Қазақстан Ғылым академиясының тұңғыш президенті.',1]];
+let qd=0,qok=0;$('#qs').innerHTML=qs.map((q,i)=>`<div class="q" data-i="${i}"><span>${i+1}. ${q[0]}</span><div class="b"><button data-v="1">Ақиқат</button><button data-v="0">Жалған</button></div></div>`).join('');
+$('#qs').querySelectorAll('.q button').forEach(b=>b.onclick=()=>{const r=b.closest('.q');if(r.classList.contains('ok')||r.classList.contains('no'))return;const ok=+b.dataset.v===qs[r.dataset.i][1];r.classList.add(ok?'ok':'no');qd++;if(ok)qok++;else bump(r);
+ $('#qscore').textContent=qok+' / '+qs.length+(qd===qs.length?(qok>=7?' — Керемет! Тақырыпты меңгердің!':qok>=5?' — Жақсы, аз ғана қайтала.':' — Ережені тағы қарап шық.'):'')});
+
+/* 7 reflection */
+const gem=(c1,c2)=>`<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M12 22 22 10h16l10 12-18 28Z" fill="${c1}"/><path d="M12 22h36L30 50Z" fill="${c2}"/><path d="M22 10 26 22 30 10 34 22 38 10" fill="none" stroke="#fff8" stroke-width="2"/></svg>`;
+const gs=[['Алмас','Тақырыпты толық меңгердім, досыма түсіндіре аламын','#bdf3ff','#62c7e6'],['Алтын','Жақсы түсіндім, өмірбаян жаза аламын','#ffe08a','#e0a020'],['Мыс','Біраз түсіндім, тағы қайталаймын','#f3a77a','#c2602b'],['Кен тасы','Әлі де көмек керек','#c8c8c0','#8c8c84']];
+let pick=0;$('#gems').innerHTML=gs.map((g,i)=>`<button class="gem${i?'':' sel'}" data-i="${i}">${gem(g[2],g[3])}<span><b>${g[0]}</b><br>${g[1]}</span></button>`).join('');
+$('#gems').querySelectorAll('.gem').forEach(b=>b.onclick=()=>{$('#gems .sel').classList.remove('sel');b.classList.add('sel');pick=+b.dataset.i});
+const add=()=>{const n=$('#nm').value.trim();if(!n){bump($('#nm'));return}const g=gs[pick];$('#board').insertAdjacentHTML('beforeend',`<div>${gem(g[2],g[3])}<span>${esc(n)} — ${g[0]}</span></div>`);$('#nm').value=''};
+$('#add').onclick=add;$('#nm').onkeydown=e=>{if(e.key==='Enter')add()};
+}
+</script>
+</body>
+</html>
